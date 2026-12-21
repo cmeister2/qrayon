@@ -4,7 +4,14 @@ QRayon makes QR codes from a URL prefix and a drawing. Paint the squares that ma
 
 ## Start the editor
 
-Use Rust 1.88 or later with Cargo. The crate uses Rust edition 2024. On Linux, run this command in the project directory.
+Use Rust 1.88 or later with Cargo. The crate uses Rust edition 2024. To install a published version from crates.io, run these commands.
+
+```sh
+cargo install qrayon --locked
+qrayon
+```
+
+To run from a source checkout on Linux, use the launcher in the project directory.
 
 ```sh
 ./run

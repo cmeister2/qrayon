@@ -1,9 +1,28 @@
 [package]
 name = "qrayon"
-version = "0.1.0"
+version = "0.0.0"
 edition = "2024"
 rust-version = "1.88"
-publish = false
+description = "A desktop editor that finds URL suffixes to match QR codes to your drawings"
+license = "MIT"
+repository = "https://github.com/cmeister2/qrayon"
+readme = "README.md"
+keywords = ["qr", "qrcode", "art", "editor"]
+categories = ["graphics", "multimedia::images"]
+include = [
+    "/src/**",
+    "/tests/**",
+    "/examples/heart.qrayon",
+    "/examples/heart.txt",
+    "/examples/letter-q.qrayon",
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/README.md",
+    "/LICENSE",
+    "/THIRD_PARTY_NOTICES",
+    "/requirements-decode.txt",
+    "/run",
+]
 
 [dependencies]
 eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
