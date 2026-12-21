@@ -127,7 +127,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Publish to crates.io and GitHub
-        run: npx --no-install semantic-release
+        run: node release.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

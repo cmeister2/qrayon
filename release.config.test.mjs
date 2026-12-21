@@ -4,32 +4,35 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
 import test from "node:test";
-import releaseConfig from "./release.config.js";
+import { releaseContext } from "./release.mjs";
 
-// Follow semantic-release's dependency graph rather than a separately installed writer.
 const require = createRequire(import.meta.url);
-const requireFromSemanticRelease = createRequire(require.resolve("semantic-release"));
-const { generateNotes } = await import(
-  pathToFileURL(
-    requireFromSemanticRelease.resolve("@semantic-release/release-notes-generator"),
-  ).href
-);
-const { analyzeCommits } = await import(
-  pathToFileURL(
-    requireFromSemanticRelease.resolve("@semantic-release/commit-analyzer"),
-  ).href
-);
+const push = {
+  GITHUB_ACTIONS: "true",
+  GITHUB_EVENT_NAME: "push",
+  GITHUB_REPOSITORY: "cmeister2/qrayon",
+  GITHUB_REF: "refs/heads/main",
+};
+const { context, plugins } = await releaseContext(push);
+const { repositoryUrl } = context.options;
 
-const { repositoryUrl } = releaseConfig;
-const logger = { log() {}, error() {} };
+test("only a main push in this repository can publish", async () => {
+  for (const change of [
+    { GITHUB_ACTIONS: undefined },
+    { GITHUB_EVENT_NAME: "pull_request" },
+    { GITHUB_EVENT_NAME: "workflow_dispatch" },
+    { GITHUB_REPOSITORY: "example/qrayon" },
+    { GITHUB_REF: "refs/heads/topic" },
+  ]) {
+    await assert.rejects(releaseContext({ ...push, ...change }), /push to main/);
+  }
+  assert.equal(context.envCi.branch, "main");
+  assert.equal(context.options.tagFormat, "${version}");
+  assert.equal(repositoryUrl, "https://github.com/cmeister2/qrayon");
+});
 
-test("renders complete release notes through semantic-release's actual generator", async () => {
-  const plugin = releaseConfig.plugins.find(
-    (entry) => Array.isArray(entry) && entry[0] === "@semantic-release/release-notes-generator",
-  );
-  assert.ok(plugin, "release configuration must include the notes generator");
+test("renders complete release notes through the configured plugins", async () => {
   const commits = [
     { hash: "a".repeat(40), message: "feat: paint connected areas" },
     { hash: "b".repeat(40), message: "fix: keep saved QR masks\n\nCloses #42" },
@@ -39,11 +42,8 @@ test("renders complete release notes through semantic-release's actual generator
         "feat: change the project format\n\nBREAKING CHANGE: Projects now use format 2.",
     },
   ];
-  const notes = await generateNotes(plugin[1], {
-    cwd: process.cwd(),
-    env: {},
-    logger,
-    options: { repositoryUrl },
+  const notes = await plugins.generateNotes({
+    ...context,
     branch: { name: "main" },
     lastRelease: { version: "1.2.3", gitTag: "1.2.3" },
     nextRelease: { version: "2.0.0", gitTag: "2.0.0" },
@@ -65,18 +65,17 @@ test("renders complete release notes through semantic-release's actual generator
 });
 
 test("keeps the analyzer's default release rules", async () => {
-  assert.ok(releaseConfig.plugins.includes("@semantic-release/commit-analyzer"));
+  assert.ok(context.options.plugins.includes("@semantic-release/commit-analyzer"));
   for (const [message, expected] of [
     ["fix: restore the selected mask", "patch"],
     ["perf: reduce search allocations", "patch"],
     ["feat: edit priorities", "minor"],
     ["feat: change file format\n\nBREAKING CHANGE: Projects now use format 2.", "major"],
-    ["docs: explain paint priorities", null],
-    ["chore: refresh release tooling", null],
+    ["docs: explain paint priorities", undefined],
+    ["chore: refresh release tooling", undefined],
   ]) {
-    const actual = await analyzeCommits({}, {
-      cwd: process.cwd(),
-      logger,
+    const actual = await plugins.analyzeCommits({
+      ...context,
       commits: [{ hash: "d".repeat(40), message }],
     });
     assert.equal(actual, expected, message);
@@ -85,7 +84,7 @@ test("keeps the analyzer's default release rules", async () => {
 
 test("the Cargo plugin prepares a buildable crate with only the public examples", () => {
   const plugin = "@semantic-release-cargo/semantic-release-cargo";
-  assert.ok(releaseConfig.plugins.includes(plugin));
+  assert.ok(context.options.plugins.includes(plugin));
   const checkout = mkdtempSync(join(tmpdir(), "qrayon-release-"));
   const run = (command, args) => execFileSync(command, args, {
     cwd: checkout,
