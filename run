@@ -1,0 +1,21 @@
+#!/bin/sh
+# Run the desktop build with the project's optional optical readers.
+set -eu
+if [ "$#" -eq 1 ]; then
+    case $1 in
+        /*) ;;
+        *) set -- "$PWD/$1" ;;
+    esac
+fi
+cd "$(dirname "$0")"
+# WSLg can outlive the runtime directory where systemd links its socket.
+# Honor explicit display choices and leave the rest of XDG_RUNTIME_DIR alone.
+if [ -n "${WSL_DISTRO_NAME:-}" ] && [ "${WAYLAND_DISPLAY:-}" = wayland-0 ] &&
+    [ -z "${WAYLAND_SOCKET:-}" ] && [ ! -S "${XDG_RUNTIME_DIR:-}/wayland-0" ] &&
+    [ -S /mnt/wslg/runtime-dir/wayland-0 ]; then
+    export WAYLAND_DISPLAY=/mnt/wslg/runtime-dir/wayland-0
+fi
+if [ -x .venv/bin/python ] && [ -z "${QRAYON_PYTHON:-}" ]; then
+    export QRAYON_PYTHON="$PWD/.venv/bin/python"
+fi
+exec cargo run --release --locked -- "$@"
