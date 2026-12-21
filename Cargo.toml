@@ -12,6 +12,10 @@ categories = ["graphics", "multimedia::images"]
 include = [
     "/src/**",
     "/tests/**",
+    "/docs/drawing.md",
+    "/docs/search.md",
+    "/docs/scanning.md",
+    "/docs/images/letter-q.png",
     "/examples/heart.qrayon",
     "/examples/heart.txt",
     "/examples/letter-q.qrayon",
