@@ -1,0 +1,19 @@
+{
+  "name": "qrayon-release",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.0"
+  },
+  "scripts": {
+    "test": "node --test release.config.test.mjs"
+  },
+  "overrides": {
+    "@semantic-release/release-notes-generator": "15.0.1"
+  },
+  "devDependencies": {
+    "@semantic-release-cargo/semantic-release-cargo": "2.4.84",
+    "conventional-changelog-conventionalcommits": "10.4.3",
+    "semantic-release": "26.0.3"
+  }
+}
