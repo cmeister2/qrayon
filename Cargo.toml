@@ -29,10 +29,10 @@ include = [
 ]
 
 [dependencies]
-eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+eframe = { version = "=0.38.1", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
 image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 qrcodegen = "=1.8.0"
-resvg = { version = "0.50.0", default-features = false }
+resvg = { version = "0.51.0", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tempfile = "3.27.0"
